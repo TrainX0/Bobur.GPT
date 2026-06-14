@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BoburGPT — AI Video Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #FFFEF5;
+    --bg2: #FFF9E0;
+    --card: #FFFFFF;
+    --gold: #F5C518;
+    --gold2: #E8A800;
+    --gold3: #FFE066;
+    --ink: #1A1200;
+    --ink2: #3D2E00;
+    --muted: #7A6B3A;
+    --border: #F0DC80;
+    --shadow: rgba(200,160,0,0.13);
+    --shadow2: rgba(200,160,0,0.25);
+    --accent: #FF6B00;
+  }
+  [data-theme="dark"] {
+    --bg: #120F00;
+    --bg2: #1C1700;
+    --card: #221C00;
+    --gold: #F5C518;
+    --gold2: #E8A800;
+    --gold3: #7A6300;
+    --ink: #FFF9E0;
+    --ink2: #F0DC80;
+    --muted: #C4A84A;
+    --border: #3A2E00;
+    --shadow: rgba(245,197,24,0.08);
+    --shadow2: rgba(245,197,24,0.18);
+    --accent: #FF9500;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    transition: background 0.4s, color 0.4s;
+    overflow-x: hidden;
+  }
+
+  /* ─── PARTICLES ─── */
+  #particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .particle {
+    position:absolute;
+    border-radius:50%;
+    background: var(--gold);
+    opacity:0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity:0; }
+    10%  { opacity:0.35; }
+    90%  { opacity:0.15; }
+    100% { transform: translateY(-10vh) scale(1); opacity:0; }
+  }
+
+  /* ─── HEADER / NAV ─── */
+  header {
+    position: sticky; top:0; z-index:100;
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+    backdrop-filter: blur(12px);
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 0 2.5rem;
+    height: 68px;
+    box-shadow: 0 2px 20px var(--shadow);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  .logo {
+    font-family: 'Caveat', cursive;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold2);
+    letter-spacing: 1px;
+    text-decoration: none;
+    position: relative;
+  }
+  .logo span { color: var(--ink); }
+  .logo::after {
+    content:'';
+    position:absolute; bottom:-4px; left:0; width:0; height:3px;
+    background: var(--gold);
+    border-radius:2px;
+    transition: width 0.4s ease;
+  }
+  .logo:hover::after { width:100%; }
+
+  nav { display:flex; align-items:center; gap:1rem; }
+  nav a {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink2);
+    text-decoration:none;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+  nav a:hover { background: var(--gold3); color: var(--ink); }
+
+  .header-controls { display:flex; align-items:center; gap:0.5rem; }
+
+  .lang-btn, .theme-btn {
+    background: var(--bg2);
+    border: 2px solid var(--border);
+    color: var(--ink2);
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn:hover, .theme-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold2);
+    color: var(--ink);
+    transform: scale(1.08);
+  }
+  .lang-btn.active {
+    background: var(--gold);
+    border-color: var(--gold2);
+    color: var(--ink);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative; z-index:1;
+    min-height: 92vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding: 4rem 2rem;
+    overflow:hidden;
+  }
+  .hero-glow {
+    position:absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--gold3) 0%, transparent 70%);
+    opacity: 0.35;
+    animation: pulse 4s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes pulse { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.35;} 50%{transform:translate(-50%,-50%) scale(1.15);opacity:0.5;} }
+
+  .hero-tag {
+    font-family:'Caveat',cursive;
+    font-size:1.1rem;
+    font-weight:600;
+    color: var(--gold2);
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:1rem;
+    opacity:0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+  .hero h1 {
+    font-family:'Caveat',cursive;
+    font-size:clamp(3.2rem,8vw,6.5rem);
+    font-weight:700;
+    line-height:1.1;
+    color: var(--ink);
+    margin-bottom:0.5rem;
+    opacity:0;
+    animation: fadeUp 0.7s 0.4s forwards;
+  }
+  .hero h1 .gold { color: var(--gold2); }
+  .hero-sub {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(1.1rem,2.5vw,1.5rem);
+    color: var(--muted);
+    max-width:600px;
+    margin: 1rem auto 2.5rem;
+    opacity:0;
+    animation: fadeUp 0.7s 0.6s forwards;
+  }
+  .hero-btns {
+    display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;
+    opacity:0;
+    animation: fadeUp 0.7s 0.8s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    font-family:'Caveat',cursive;
+    font-size:1.2rem;
+    font-weight:700;
+    padding:14px 36px;
+    border-radius:50px;
+    cursor:pointer;
+    box-shadow: 0 4px 20px var(--shadow2);
+    transition: all 0.25s;
+    text-decoration:none;
+    display:inline-block;
+  }
+  .btn-primary:hover {
+    background: var(--gold2);
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 30px var(--shadow2);
+  }
+  .btn-tg {
+    background: transparent;
+    color: var(--ink2);
+    border: 2.5px solid var(--gold);
+    font-family:'Caveat',cursive;
+    font-size:1.2rem;
+    font-weight:700;
+    padding:14px 36px;
+    border-radius:50px;
+    cursor:pointer;
+    transition: all 0.25s;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-tg:hover {
+    background: var(--gold3);
+    transform: translateY(-3px) scale(1.04);
+  }
+  .btn-tg svg { width:20px; height:20px; }
+
+  .scroll-hint {
+    position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-family:'Caveat',cursive; font-size:1rem; color:var(--muted);
+    opacity:0; animation: fadeUp 0.7s 1.4s forwards;
+  }
+  .scroll-hint .arrow {
+    width:28px; height:28px;
+    border-right: 3px solid var(--gold);
+    border-bottom: 3px solid var(--gold);
+    transform: rotate(45deg);
+    animation: bounce 1.5s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(8px)} }
+
+  /* ─── SECTIONS ─── */
+  section { position:relative; z-index:1; }
+
+  .section-title {
+    font-family:'Caveat',cursive;
+    font-size:clamp(2rem,5vw,3.2rem);
+    font-weight:700;
+    color: var(--ink);
+    text-align:center;
+    margin-bottom:0.5rem;
+  }
+  .section-title .gold { color: var(--gold2); }
+  .section-line {
+    width:80px; height:4px;
+    background: var(--gold);
+    border-radius:2px;
+    margin:0.8rem auto 3rem;
+  }
+
+  /* ─── SERVICES ─── */
+  #services { padding:6rem 2rem; background:var(--bg2); }
+  .services-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px,1fr));
+    gap:1.8rem;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .service-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius:20px;
+    padding:2rem;
+    text-align:center;
+    cursor:pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .service-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:4px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    border-radius:20px 20px 0 0;
+  }
+  .service-card:hover::before { transform:scaleX(1); }
+  .service-card:hover {
+    transform:translateY(-8px);
+    box-shadow: 0 12px 40px var(--shadow2);
+    border-color: var(--gold);
+  }
+  .service-icon {
+    font-size:2.8rem;
+    margin-bottom:1rem;
+    display:block;
+    transition: transform 0.3s;
+  }
+  .service-card:hover .service-icon { transform:scale(1.2) rotate(-5deg); }
+  .service-name {
+    font-family:'Caveat',cursive;
+    font-size:1.5rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:0.5rem;
+  }
+  .service-desc {
+    font-size:0.92rem;
+    color:var(--muted);
+    margin-bottom:1.2rem;
+    line-height:1.5;
+  }
+  .service-price {
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--gold2);
+  }
+  .service-order-btn {
+    display:inline-block;
+    margin-top:1rem;
+    background: var(--gold);
+    color:var(--ink);
+    border:none;
+    font-family:'Caveat',cursive;
+    font-size:1.05rem;
+    font-weight:700;
+    padding:9px 28px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:all 0.2s;
+    opacity:0;
+    transform:translateY(10px);
+  }
+  .service-card:hover .service-order-btn { opacity:1; transform:translateY(0); }
+  .service-order-btn:hover { background:var(--gold2); transform:scale(1.05); }
+
+  /* ─── PRICING ─── */
+  #pricing { padding:6rem 2rem; background:var(--bg); }
+  .pricing-table {
+    max-width:750px;
+    margin:0 auto;
+    border-radius:20px;
+    overflow:hidden;
+    border: 2px solid var(--border);
+    box-shadow: 0 8px 40px var(--shadow);
+  }
+  .pricing-row {
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    padding:1.2rem 2rem;
+    border-bottom:1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .pricing-row:last-child { border-bottom:none; }
+  .pricing-row:hover { background:var(--bg2); }
+  .pricing-row.header {
+    background: var(--gold);
+    font-family:'Caveat',cursive;
+    font-size:1.2rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .pricing-duration {
+    font-family:'Playfair Display',serif;
+    font-size:1rem;
+    color:var(--ink2);
+    font-weight:500;
+  }
+  .pricing-price {
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--gold2);
+  }
+  .pricing-row.header .pricing-price { color:var(--ink); }
+  .pricing-badge {
+    background:var(--accent);
+    color:#fff;
+    font-size:0.7rem;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:20px;
+    margin-left:8px;
+    font-family:'Inter',sans-serif;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    vertical-align:middle;
+  }
+
+  /* ─── ABOUT ─── */
+  #about { padding:6rem 2rem; background:var(--bg2); }
+  .about-inner {
+    max-width:900px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1fr 2fr;
+    gap:3rem;
+    align-items:center;
+  }
+  .about-avatar {
+    position:relative;
+    text-align:center;
+  }
+  .avatar-ring {
+    width:200px; height:200px;
+    border-radius:50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto;
+    font-size:5rem;
+    box-shadow: 0 0 0 6px var(--border), 0 8px 40px var(--shadow2);
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .about-name {
+    font-family:'Caveat',cursive;
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-top:1rem;
+  }
+  .about-role {
+    font-family:'Inter',sans-serif;
+    font-size:0.9rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .about-text h3 {
+    font-family:'Caveat',cursive;
+    font-size:2rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:1rem;
+  }
+  .about-text p {
+    color:var(--muted);
+    font-size:0.98rem;
+    margin-bottom:1rem;
+    line-height:1.8;
+  }
+  .about-stats {
+    display:flex; gap:2rem; flex-wrap:wrap; margin-top:1.5rem;
+  }
+  .stat {
+    text-align:center;
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:16px;
+    padding:1rem 1.5rem;
+    flex:1; min-width:100px;
+    transition:all 0.25s;
+  }
+  .stat:hover { border-color:var(--gold); transform:translateY(-4px); box-shadow:0 6px 20px var(--shadow2); }
+  .stat-num {
+    font-family:'Caveat',cursive;
+    font-size:2.2rem;
+    font-weight:700;
+    color:var(--gold2);
+  }
+  .stat-label { font-size:0.82rem; color:var(--muted); }
+
+  /* ─── WHY ─── */
+  #why { padding:6rem 2rem; background:var(--bg); }
+  .why-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:1.5rem;
+    max-width:1000px;
+    margin:0 auto;
+  }
+  .why-card {
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:18px;
+    padding:1.8rem;
+    text-align:center;
+    transition:all 0.3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .why-card::after {
+    content:'';
+    position:absolute; bottom:0; left:0; right:0; height:0;
+    background:linear-gradient(to top,var(--gold3),transparent);
+    transition:height 0.3s;
+    opacity:0.4;
+    pointer-events:none;
+  }
+  .why-card:hover { transform:translateY(-6px); border-color:var(--gold); }
+  .why-card:hover::after { height:100%; }
+  .why-icon { font-size:2.5rem; margin-bottom:0.8rem; display:block; }
+  .why-title {
+    font-family:'Caveat',cursive;
+    font-size:1.3rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:0.5rem;
+  }
+  .why-desc { font-size:0.88rem; color:var(--muted); line-height:1.6; }
+
+  /* ─── SETTINGS ─── */
+  #settings { padding:6rem 2rem; background:var(--bg2); }
+  .settings-inner {
+    max-width:600px;
+    margin:0 auto;
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:24px;
+    padding:2.5rem;
+    box-shadow:0 8px 40px var(--shadow);
+  }
+  .settings-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1rem 0;
+    border-bottom:1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom:none; }
+  .settings-label {
+    font-family:'Caveat',cursive;
+    font-size:1.2rem;
+    font-weight:600;
+    color:var(--ink2);
+  }
+  .settings-btns { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .s-btn {
+    background:var(--bg2);
+    border:2px solid var(--border);
+    color:var(--ink2);
+    font-family:'Caveat',cursive;
+    font-size:1rem;
+    font-weight:600;
+    padding:6px 16px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .s-btn:hover { background:var(--gold3); border-color:var(--gold); }
+  .s-btn.active { background:var(--gold); border-color:var(--gold2); color:var(--ink); }
+
+  /* ─── CONTACT / TG BUTTON ─── */
+  #contact { padding:6rem 2rem; background:var(--bg); text-align:center; }
+  .contact-inner { max-width:600px; margin:0 auto; }
+  .contact-text {
+    font-family:'Caveat',cursive;
+    font-size:1.3rem;
+    color:var(--muted);
+    margin-bottom:2.5rem;
+  }
+  .tg-big-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    background: linear-gradient(135deg, #0088cc, #0099dd);
+    color:#fff;
+    border:none;
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    font-weight:700;
+    padding:18px 48px;
+    border-radius:50px;
+    cursor:pointer;
+    box-shadow: 0 6px 30px rgba(0,136,204,0.35);
+    text-decoration:none;
+    transition:all 0.3s;
+    position:relative;
+    overflow:hidden;
+  }
+  .tg-big-btn::before {
+    content:'';
+    position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .tg-big-btn:hover::before { opacity:1; }
+  .tg-big-btn:hover {
+    transform:translateY(-4px) scale(1.05);
+    box-shadow:0 12px 40px rgba(0,136,204,0.45);
+  }
+  .tg-big-btn svg { width:28px; height:28px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background:var(--bg2);
+    border-top:2px solid var(--border);
+    padding:2.5rem 2rem;
+    text-align:center;
+  }
+  .footer-logo {
+    font-family:'Caveat',cursive;
+    font-size:2rem;
+    font-weight:700;
+    color:var(--gold2);
+    margin-bottom:0.5rem;
+  }
+  .footer-copy {
+    font-size:0.85rem;
+    color:var(--muted);
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(6px);
+    z-index:500;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.3s;
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--card);
+    border:2.5px solid var(--gold);
+    border-radius:24px;
+    padding:2.5rem;
+    max-width:440px;
+    width:90%;
+    text-align:center;
+    transform:scale(0.85);
+    transition:transform 0.3s;
+    box-shadow:0 16px 60px var(--shadow2);
+  }
+  .modal-overlay.open .modal { transform:scale(1); }
+  .modal-icon { font-size:3.5rem; margin-bottom:0.8rem; display:block; }
+  .modal-title {
+    font-family:'Caveat',cursive;
+    font-size:1.9rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:0.5rem;
+  }
+  .modal-sub { font-size:0.95rem; color:var(--muted); margin-bottom:2rem; }
+  .modal-service {
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--gold2);
+    margin-bottom:1.5rem;
+  }
+  .modal-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+  .modal-yes {
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    font-family:'Caveat',cursive;
+    font-size:1.15rem;
+    font-weight:700;
+    padding:12px 32px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .modal-yes:hover { background:var(--gold2); transform:scale(1.06); }
+  .modal-no {
+    background:transparent;
+    color:var(--muted);
+    border:2px solid var(--border);
+    font-family:'Caveat',cursive;
+    font-size:1.15rem;
+    font-weight:600;
+    padding:12px 28px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .modal-no:hover { border-color:var(--gold); color:var(--ink); }
+
+  /* ─── WELCOME MODAL ─── */
+  #welcomeModal .modal { max-width:520px; }
+  .welcome-options { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; margin-top:1.5rem; }
+  .welcome-section { margin-bottom:1.5rem; }
+  .welcome-section-title { font-family:'Caveat',cursive; font-size:1.1rem; color:var(--muted); margin-bottom:0.8rem; }
+  .w-btn {
+    background:var(--bg2);
+    border:2.5px solid var(--border);
+    color:var(--ink2);
+    font-family:'Caveat',cursive;
+    font-size:1.1rem;
+    font-weight:600;
+    padding:10px 22px;
+    border-radius:24px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .w-btn:hover { background:var(--gold3); border-color:var(--gold); }
+  .w-btn.active { background:var(--gold); border-color:var(--gold2); color:var(--ink); }
+  .welcome-start {
+    margin-top:0.5rem;
+    background:var(--gold);
+    color:var(--ink);
+    border:none;
+    font-family:'Caveat',cursive;
+    font-size:1.2rem;
+    font-weight:700;
+    padding:13px 40px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:all 0.2s;
+    width:100%;
+  }
+  .welcome-start:hover { background:var(--gold2); transform:scale(1.03); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:700px){
+    header { padding:0 1rem; }
+    nav { display:none; }
+    .about-inner { grid-template-columns:1fr; }
+    .hero h1 { font-size:2.8rem; }
+    .pricing-row { padding:1rem; }
+    .header-controls { gap:0.3rem; }
+    .lang-btn, .theme-btn { font-size:0.85rem; padding:4px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div id="particles"></div>
+
+<!-- Welcome Modal -->
+<div class="modal-overlay" id="welcomeModal">
+  <div class="modal">
+    <span class="modal-icon">✨</span>
+    <div class="modal-title" id="wTitle">Добро пожаловать!</div>
+    <div class="modal-sub" id="wSub">Выберите язык и тему</div>
+
+    <div class="welcome-section">
+      <div class="welcome-section-title" id="wLangLabel">Язык / Til / Language</div>
+      <div class="welcome-options">
+        <button class="w-btn" onclick="setLang('uz',this)">🇺🇿 O'zbek</button>
+        <button class="w-btn active" onclick="setLang('ru',this)">🇷🇺 Русский</button>
+        <button class="w-btn" onclick="setLang('en',this)">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <div class="welcome-section">
+      <div class="welcome-section-title" id="wThemeLabel">Тема / Mavzu / Theme</div>
+      <div class="welcome-options">
+        <button class="w-btn active" id="wLight" onclick="setTheme('light',this)">☀️ <span id="wl">Светлая</span></button>
+        <button class="w-btn" id="wDark" onclick="setTheme('dark',this)">🌙 <span id="wd">Тёмная</span></button>
+      </div>
+    </div>
+
+    <button class="welcome-start" onclick="closeWelcome()" id="wStartBtn">Начать →</button>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <span class="modal-icon">🎬</span>
+    <div class="modal-title" id="modalTitle">Хотите заказать?</div>
+    <div class="modal-service" id="modalService"></div>
+    <div class="modal-sub" id="modalSub">Вас перекинет в Telegram к Бобуру, он всё объяснит!</div>
+    <div class="modal-btns">
+      <button class="modal-yes" onclick="goToTg()" id="modalYes">Да, заказать! 🚀</button>
+      <button class="modal-no" onclick="closeModal()" id="modalNo">Не сейчас</button>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <a href="#" class="logo">Bobur<span>GPT</span></a>
+  <nav>
+    <a href="#services" onclick="scrollTo('#services')" data-i18n="nav_services">Услуги</a>
+    <a href="#pricing" onclick="scrollTo('#pricing')" data-i18n="nav_pricing">Цены</a>
+    <a href="#about" onclick="scrollTo('#about')" data-i18n="nav_about">Обо мне</a>
+    <a href="#settings" onclick="scrollTo('#settings')" data-i18n="nav_settings">Настройки</a>
+    <a href="#contact" onclick="scrollTo('#contact')" data-i18n="nav_contact">Контакт</a>
+  </nav>
+  <div class="header-controls">
+    <button class="lang-btn" id="hLangUZ" onclick="setLang('uz',null,'hLangUZ')">🇺🇿</button>
+    <button class="lang-btn active" id="hLangRU" onclick="setLang('ru',null,'hLangRU')">🇷🇺</button>
+    <button class="lang-btn" id="hLangEN" onclick="setLang('en',null,'hLangEN')">🇬🇧</button>
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Тема">☀️</button>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-tag" data-i18n="hero_tag">✦ AI Video Studio ✦</div>
+  <h1>Bobur<span class="gold">GPT</span></h1>
+  <p class="hero-sub" data-i18n="hero_sub">Профессиональные AI-видео без актёров и студий — быстро, дёшево, стильно</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})" data-i18n="hero_cta">Посмотреть услуги</button>
+    <a class="btn-tg" href="https://t.me/SmileUZB_TG" target="_blank">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      <span data-i18n="tg_chat">Написать в TG</span>
+    </a>
+  </div>
+  <div class="scroll-hint">
+    <span data-i18n="scroll_hint">прокрути вниз</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div style="padding:6rem 2rem; background:var(--bg2);">
+    <h2 class="section-title reveal" data-i18n="services_title">Мои <span class="gold">Услуги</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="services-grid">
+
+      <div class="service-card reveal" onclick="openOrder('ad_video')">
+        <span class="service-icon">🎬</span>
+        <div class="service-name" data-i18n="s1_name">Рекламное видео</div>
+        <div class="service-desc" data-i18n="s1_desc">Продающее видео для вашего бизнеса, магазина или услуги. Привлекает внимание и конвертирует!</div>
+        <div class="service-price" data-i18n="s1_price">от 50 000 сум</div>
+        <button class="service-order-btn" data-i18n="order_btn">Заказать ✨</button>
+      </div>
+
+      <div class="service-card reveal" onclick="openOrder('product_video')">
+        <span class="service-icon">📦</span>
+        <div class="service-name" data-i18n="s2_name">Презентация продукта</div>
+        <div class="service-desc" data-i18n="s2_desc">Красивый показ вашего товара или услуги с объяснением преимуществ и призывом к действию.</div>
+        <div class="service-price" data-i18n="s2_price">от 90 000 сум</div>
+        <button class="service-order-btn" data-i18n="order_btn">Заказать ✨</button>
+      </div>
+
+      <div class="service-card reveal" onclick="openOrder('social_video')">
+        <span class="service-icon">📱</span>
+        <div class="service-name" data-i18n="s3_name">Видео для соцсетей</div>
+        <div class="service-desc" data-i18n="s3_desc">TikTok, Instagram Reels, YouTube Shorts — вертикальные и горизонтальные форматы под любую платформу.</div>
+        <div class="service-price" data-i18n="s3_price">от 50 000 сум</div>
+        <button class="service-order-btn" data-i18n="order_btn">Заказать ✨</button>
+      </div>
+
+      <div class="service-card reveal" onclick="openOrder('edu_video')">
+        <span class="service-icon">🎓</span>
+        <div class="service-name" data-i18n="s4_name">Обучающее видео</div>
+        <div class="service-desc" data-i18n="s4_desc">Объяснение сложных тем просто и понятно. Курсы, инструкции, туториалы — всё на AI.</div>
+        <div class="service-price" data-i18n="s4_price">от 130 000 сум</div>
+        <button class="service-order-btn" data-i18n="order_btn">Заказать ✨</button>
+      </div>
+
+      <div class="service-card reveal" onclick="openOrder('premium_video')">
+        <span class="service-icon">👑</span>
+        <div class="service-name" data-i18n="s5_name">Premium (2+ мин)</div>
+        <div class="service-desc" data-i18n="s5_desc">Длинные видео высшего качества. Корпоративные, имиджевые, полноценные ролики с музыкой и монтажом.</div>
+        <div class="service-price" data-i18n="s5_price">200 000 сум/мин</div>
+        <button class="service-order-btn" data-i18n="order_btn">Заказать ✨</button>
+      </div>
+
+      <div class="service-card reveal" onclick="openOrder('custom_video')">
+        <span class="service-icon">✏️</span>
+        <div class="service-name" data-i18n="s6_name">Индивидуальный заказ</div>
+        <div class="service-desc" data-i18n="s6_desc">Есть особая идея? Расскажите — мы обсудим и найдём лучшее решение именно для вас.</div>
+        <div class="service-price" data-i18n="s6_price">по договорённости</div>
+        <button class="service-order-btn" data-i18n="order_btn">Обсудить ✨</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing">
+  <div style="padding:6rem 2rem; background:var(--bg);">
+    <h2 class="section-title reveal" data-i18n="pricing_title">Тарифы & <span class="gold">Цены</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="pricing-table reveal">
+      <div class="pricing-row header">
+        <span data-i18n="price_duration">Длительность видео</span>
+        <span class="pricing-price" data-i18n="price_col">Цена</span>
+      </div>
+      <div class="pricing-row">
+        <span class="pricing-duration" data-i18n="p1">15–30 секунд</span>
+        <span class="pricing-price">50 000 <small style="font-size:0.7em;font-family:Inter">сум</small></span>
+      </div>
+      <div class="pricing-row">
+        <span class="pricing-duration" data-i18n="p2">30–60 секунд</span>
+        <span class="pricing-price">90 000 <small style="font-size:0.7em;font-family:Inter">сум</small></span>
+      </div>
+      <div class="pricing-row">
+        <span class="pricing-duration" data-i18n="p3">1–2 минуты</span>
+        <span class="pricing-price">130 000 <small style="font-size:0.7em;font-family:Inter">сум/мин</small></span>
+      </div>
+      <div class="pricing-row">
+        <span class="pricing-duration">
+          <span data-i18n="p4">2+ минуты</span>
+          <span class="pricing-badge">PREMIUM</span>
+        </span>
+        <span class="pricing-price">200 000 <small style="font-size:0.7em;font-family:Inter">сум/мин</small></span>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--muted);margin-top:1.5rem;font-family:'Caveat',cursive;font-size:1.1rem;" data-i18n="price_note">* Точная цена зависит от объёма текста/скрипта и сложности</p>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div style="padding:6rem 2rem; background:var(--bg2);">
+    <h2 class="section-title reveal" data-i18n="about_title">Обо <span class="gold">мне</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="about-inner">
+      <div class="about-avatar reveal">
+        <div class="avatar-ring">🎬</div>
+        <div class="about-name">Bobur</div>
+        <div class="about-role" data-i18n="about_role">AI Video Creator</div>
+      </div>
+      <div class="about-text reveal">
+        <h3 data-i18n="about_h3">Привет, я Бобур! 👋</h3>
+        <p data-i18n="about_p1">Уже более 2 лет я создаю профессиональные видео с помощью искусственного интеллекта. За это время я реализовал множество успешных проектов для бизнеса, образовательных платформ и социальных сетей.</p>
+        <p data-i18n="about_p2">Мои видео заменяют дорогие съёмки с актёрами и студиями — всё делается быстро, качественно и по доступной цене. Работаю на узбекском, русском и английском языках.</p>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-num">2+</div>
+            <div class="stat-label" data-i18n="stat1">года опыта</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">50+</div>
+            <div class="stat-label" data-i18n="stat2">проектов</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">3</div>
+            <div class="stat-label" data-i18n="stat3">языка</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">1-2</div>
+            <div class="stat-label" data-i18n="stat4">дня срок</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why -->
+<section id="why">
+  <div style="padding:6rem 2rem; background:var(--bg);">
+    <h2 class="section-title reveal" data-i18n="why_title">Почему <span class="gold">BoburGPT?</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <span class="why-icon">⚡</span>
+        <div class="why-title" data-i18n="w1_t">Быстро</div>
+        <div class="why-desc" data-i18n="w1_d">Готово за 1-2 дня. Никаких задержек и лишних согласований.</div>
+      </div>
+      <div class="why-card reveal">
+        <span class="why-icon">💎</span>
+        <div class="why-title" data-i18n="w2_t">Качество</div>
+        <div class="why-desc" data-i18n="w2_d">Профессиональный результат без студии и актёров — только AI и опыт.</div>
+      </div>
+      <div class="why-card reveal">
+        <span class="why-icon">💰</span>
+        <div class="why-title" data-i18n="w3_t">Доступно</div>
+        <div class="why-desc" data-i18n="w3_d">Цены в разы ниже традиционного производства видео. Качество не страдает.</div>
+      </div>
+      <div class="why-card reveal">
+        <span class="why-icon">🌍</span>
+        <div class="why-title" data-i18n="w4_t">3 языка</div>
+        <div class="why-desc" data-i18n="w4_d">Узбекский, русский, английский — охватите любую аудиторию.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings">
+  <div style="padding:6rem 2rem; background:var(--bg2);">
+    <h2 class="section-title reveal" data-i18n="settings_title">⚙️ <span class="gold">Настройки</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="settings-inner reveal">
+      <div class="settings-row">
+        <span class="settings-label" data-i18n="settings_lang">🌐 Язык</span>
+        <div class="settings-btns">
+          <button class="s-btn" id="sLangUZ" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+          <button class="s-btn active" id="sLangRU" onclick="setLang('ru')">🇷🇺 Рус</button>
+          <button class="s-btn" id="sLangEN" onclick="setLang('en')">🇬🇧 Eng</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label" data-i18n="settings_theme">🎨 Тема</span>
+        <div class="settings-btns">
+          <button class="s-btn active" id="sLight" onclick="setTheme('light')">☀️ <span data-i18n="theme_light">Светлая</span></button>
+          <button class="s-btn" id="sDark" onclick="setTheme('dark')">🌙 <span data-i18n="theme_dark">Тёмная</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div style="padding:6rem 2rem; background:var(--bg); text-align:center;">
+    <h2 class="section-title reveal" data-i18n="contact_title">Связаться <span class="gold">со мной</span></h2>
+    <div class="section-line reveal"></div>
+    <div class="contact-inner reveal">
+      <p class="contact-text" data-i18n="contact_text">Есть идея? Готов обсудить и создать видео мечты вместе с вами 🚀</p>
+      <a class="tg-big-btn" href="https://t.me/SmileUZB_TG" target="_blank">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        <span data-i18n="tg_write">Написать Бобуру в Telegram</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">BoburGPT</div>
+  <div class="footer-copy" data-i18n="footer_copy">© 2024 BoburGPT — AI Video Studio · @SmileUZB_TG</div>
+</footer>
+
+<script>
+// ─── TRANSLATIONS ───
+const i18n = {
+  ru: {
+    nav_services:"Услуги", nav_pricing:"Цены", nav_about:"Обо мне", nav_settings:"Настройки", nav_contact:"Контакт",
+    hero_tag:"✦ AI Video Studio ✦",
+    hero_sub:"Профессиональные AI-видео без актёров и студий — быстро, дёшево, стильно",
+    hero_cta:"Посмотреть услуги", tg_chat:"Написать в TG",
+    scroll_hint:"прокрути вниз",
+    services_title:'Мои <span class="gold">Услуги</span>',
+    s1_name:"Рекламное видео", s1_desc:"Продающее видео для вашего бизнеса, магазина или услуги. Привлекает внимание и конвертирует!", s1_price:"от 50 000 сум",
+    s2_name:"Презентация продукта", s2_desc:"Красивый показ вашего товара с объяснением преимуществ и призывом к действию.", s2_price:"от 90 000 сум",
+    s3_name:"Видео для соцсетей", s3_desc:"TikTok, Instagram Reels, YouTube Shorts — форматы под любую платформу.", s3_price:"от 50 000 сум",
+    s4_name:"Обучающее видео", s4_desc:"Объяснение сложных тем просто и понятно. Курсы, инструкции — всё на AI.", s4_price:"от 130 000 сум",
+    s5_name:"Premium (2+ мин)", s5_desc:"Длинные видео высшего качества. Корпоративные, имиджевые ролики с музыкой и монтажом.", s5_price:"200 000 сум/мин",
+    s6_name:"Индивидуальный заказ", s6_desc:"Есть особая идея? Расскажите — найдём лучшее решение для вас.", s6_price:"по договорённости",
+    order_btn:"Заказать ✨",
+    pricing_title:'Тарифы & <span class="gold">Цены</span>',
+    price_duration:"Длительность видео", price_col:"Цена",
+    p1:"15–30 секунд", p2:"30–60 секунд", p3:"1–2 минуты", p4:"2+ минуты",
+    price_note:"* Точная цена зависит от объёма текста/скрипта и сложности",
+    about_title:'Обо <span class="gold">мне</span>',
+    about_role:"AI Video Creator",
+    about_h3:"Привет, я Бобур! 👋",
+    about_p1:"Уже более 2 лет я создаю профессиональные видео с помощью искусственного интеллекта. За это время я реализовал множество успешных проектов для бизнеса, образовательных платформ и соцсетей.",
+    about_p2:"Мои видео заменяют дорогие съёмки с актёрами и студиями — всё делается быстро, качественно и по доступной цене. Работаю на узбекском, русском и английском языках.",
+    stat1:"года опыта", stat2:"проектов", stat3:"языка", stat4:"дня срок",
+    why_title:'Почему <span class="gold">BoburGPT?</span>',
+    w1_t:"Быстро", w1_d:"Готово за 1-2 дня. Никаких задержек и лишних согласований.",
+    w2_t:"Качество", w2_d:"Профессиональный результат без студии и актёров — только AI и опыт.",
+    w3_t:"Доступно", w3_d:"Цены в разы ниже традиционного производства видео. Качество не страдает.",
+    w4_t:"3 языка", w4_d:"Узбекский, русский, английский — охватите любую аудиторию.",
+    settings_title:'⚙️ <span class="gold">Настройки</span>',
+    settings_lang:"🌐 Язык", settings_theme:"🎨 Тема",
+    theme_light:"Светлая", theme_dark:"Тёмная",
+    contact_title:'Связаться <span class="gold">со мной</span>',
+    contact_text:"Есть идея? Готов обсудить и создать видео мечты вместе с вами 🚀",
+    tg_write:"Написать Бобуру в Telegram",
+    footer_copy:"© 2024 BoburGPT — AI Video Studio · @SmileUZB_TG",
+    modal_order_title:"Хотите заказать?",
+    modal_order_sub:"Вас перекинет в Telegram к Бобуру — он всё объяснит и поможет!",
+    modal_yes:"Да, заказать! 🚀", modal_no:"Не сейчас",
+    wTitle:"Добро пожаловать!", wSub:"Выберите язык и тему перед началом",
+    wl:"Светлая", wd:"Тёмная", wStartBtn:"Начать →",
+    services:{
+      ad_video:"Рекламное видео",
+      product_video:"Презентация продукта",
+      social_video:"Видео для соцсетей",
+      edu_video:"Обучающее видео",
+      premium_video:"Premium видео (2+ мин)",
+      custom_video:"Индивидуальный заказ"
+    },
+    tg_messages:{
+      ad_video:"Здравствуйте! Хочу заказать рекламное видео на BoburGPT. Расскажите подробности.",
+      product_video:"Здравствуйте! Хочу заказать презентацию продукта на BoburGPT. Расскажите подробности.",
+      social_video:"Здравствуйте! Хочу заказать видео для соцсетей на BoburGPT. Расскажите подробности.",
+      edu_video:"Здравствуйте! Хочу заказать обучающее видео на BoburGPT. Расскажите подробности.",
+      premium_video:"Здравствуйте! Хочу заказать Premium видео (2+ мин) на BoburGPT. Расскажите подробности.",
+      custom_video:"Здравствуйте! Хочу обсудить индивидуальный заказ на BoburGPT. Расскажите подробности."
+    }
+  },
+  uz: {
+    nav_services:"Xizmatlar", nav_pricing:"Narxlar", nav_about:"Men haqimda", nav_settings:"Sozlamalar", nav_contact:"Aloqa",
+    hero_tag:"✦ AI Video Studio ✦",
+    hero_sub:"Aktyor va studiyasiz professional AI-videolar — tez, arzon, sifatli",
+    hero_cta:"Xizmatlarni ko'rish", tg_chat:"TG ga yozish",
+    scroll_hint:"pastga o'tish",
+    services_title:'Mening <span class="gold">Xizmatlarim</span>',
+    s1_name:"Reklama video", s1_desc:"Biznesingiz, do'kon yoki xizmatingiz uchun sotadigan video. Diqqatni jalb etadi!", s1_price:"50 000 so'mdan",
+    s2_name:"Mahsulot taqdimoti", s2_desc:"Mahsulot yoki xizmatingizni afzalliklari bilan chiroyli ko'rsatish.", s2_price:"90 000 so'mdan",
+    s3_name:"Ijtimoiy tarmoq videosi", s3_desc:"TikTok, Instagram Reels, YouTube Shorts — har qanday format.", s3_price:"50 000 so'mdan",
+    s4_name:"Ta'lim videosi", s4_desc:"Murakkab mavzularni oddiy tushuntirish. Kurslar, qo'llanmalar — barchasi AI orqali.", s4_price:"130 000 so'mdan",
+    s5_name:"Premium (2+ daqiqa)", s5_desc:"Yuqori sifatli uzun videolar. Korporativ, imijli roliklar musiqa va montaj bilan.", s5_price:"200 000 so'm/daqiqa",
+    s6_name:"Individual buyurtma", s6_desc:"Alohida g'oyangiz bormi? Ayting — birga eng yaxshi yechimni topamiz.", s6_price:"kelishilgan narxda",
+    order_btn:"Buyurtma ✨",
+    pricing_title:'Tariflar & <span class="gold">Narxlar</span>',
+    price_duration:"Video davomiyligi", price_col:"Narxi",
+    p1:"15–30 soniya", p2:"30–60 soniya", p3:"1–2 daqiqa", p4:"2+ daqiqa",
+    price_note:"* Aniq narx matn/skript hajmi va murakkabligiga qarab belgilanadi",
+    about_title:'Men <span class="gold">haqimda</span>',
+    about_role:"AI Video Creator",
+    about_h3:"Salom, men Bobur! 👋",
+    about_p1:"2 yildan ortiq vaqt davomida sun'iy intellekt yordamida professional videolar yaratib kelaman. Bu davr ichida biznes, ta'lim va ijtimoiy tarmoqlar uchun ko'plab loyihalarni amalga oshirdim.",
+    about_p2:"Mening videolarim qimmat suratga olishlarni almashtiradi — tez, sifatli va arzon narxda. O'zbek, rus va ingliz tillarida ishlayman.",
+    stat1:"yil tajriba", stat2:"loyiha", stat3:"til", stat4:"kun muddat",
+    why_title:'Nima uchun <span class="gold">BoburGPT?</span>',
+    w1_t:"Tez", w1_d:"1-2 kun ichida tayyor. Hech qanday kechikish va ortiqcha muvofiqlashtirishlar yo'q.",
+    w2_t:"Sifat", w2_d:"Studiya va aktyorsiz professional natija — faqat AI va tajriba.",
+    w3_t:"Arzon", w3_d:"An'anaviy video ishlab chiqarishdan bir necha baravar arzon. Sifat zarar ko'rmaydi.",
+    w4_t:"3 til", w4_d:"O'zbek, rus, ingliz — istalgan auditoriyani qamrab oling.",
+    settings_title:'⚙️ <span class="gold">Sozlamalar</span>',
+    settings_lang:"🌐 Til", settings_theme:"🎨 Mavzu",
+    theme_light:"Yorug'", theme_dark:"Qorong'u",
+    contact_title:'Men bilan <span class="gold">bog\'lanish</span>',
+    contact_text:"G'oyangiz bormi? Birga orzu video yaratishga tayyorman 🚀",
+    tg_write:"Bobur bilan Telegram'da bog'lanish",
+    footer_copy:"© 2024 BoburGPT — AI Video Studio · @SmileUZB_TG",
+    modal_order_title:"Buyurtma berishni xohlaysizmi?",
+    modal_order_sub:"Sizni Telegram orqali Boburga yo'naltiramiz — u hamma narsani tushuntiradi!",
+    modal_yes:"Ha, buyurtma! 🚀", modal_no:"Hozir emas",
+    wTitle:"Xush kelibsiz!", wSub:"Boshlashdan oldin til va mavzuni tanlang",
+    wl:"Yorug'", wd:"Qorong'u", wStartBtn:"Boshlash →",
+    services:{
+      ad_video:"Reklama video",
+      product_video:"Mahsulot taqdimoti",
+      social_video:"Ijtimoiy tarmoq videosi",
+      edu_video:"Ta'lim videosi",
+      premium_video:"Premium video (2+ daqiqa)",
+      custom_video:"Individual buyurtma"
+    },
+    tg_messages:{
+      ad_video:"Assalomu alaykum! BoburGPT orqali reklama video buyurtma bermoqchiman. Tafsilotlarni ayting.",
+      product_video:"Assalomu alaykum! BoburGPT orqali mahsulot taqdimoti buyurtma bermoqchiman. Tafsilotlarni ayting.",
+      social_video:"Assalomu alaykum! BoburGPT orqali ijtimoiy tarmoq uchun video buyurtma bermoqchiman. Tafsilotlarni ayting.",
+      edu_video:"Assalomu alaykum! BoburGPT orqali ta'lim videosi buyurtma bermoqchiman. Tafsilotlarni ayting.",
+      premium_video:"Assalomu alaykum! BoburGPT orqali Premium video (2+ daqiqa) buyurtma bermoqchiman. Tafsilotlarni ayting.",
+      custom_video:"Assalomu alaykum! BoburGPT orqali individual buyurtma muhokama qilmoqchiman. Tafsilotlarni ayting."
+    }
+  },
+  en: {
+    nav_services:"Services", nav_pricing:"Pricing", nav_about:"About", nav_settings:"Settings", nav_contact:"Contact",
+    hero_tag:"✦ AI Video Studio ✦",
+    hero_sub:"Professional AI videos without actors or studios — fast, affordable, stylish",
+    hero_cta:"View Services", tg_chat:"Chat on TG",
+    scroll_hint:"scroll down",
+    services_title:'My <span class="gold">Services</span>',
+    s1_name:"Ad Video", s1_desc:"A selling video for your business, shop or service. Grabs attention and converts!", s1_price:"from 50,000 UZS",
+    s2_name:"Product Presentation", s2_desc:"Showcase your product beautifully with benefits and a clear call to action.", s2_price:"from 90,000 UZS",
+    s3_name:"Social Media Video", s3_desc:"TikTok, Instagram Reels, YouTube Shorts — any platform, any format.", s3_price:"from 50,000 UZS",
+    s4_name:"Educational Video", s4_desc:"Explain complex topics simply and clearly. Courses, tutorials — all powered by AI.", s4_price:"from 130,000 UZS",
+    s5_name:"Premium (2+ min)", s5_desc:"Long-form top quality videos. Corporate, image films with music and editing.", s5_price:"200,000 UZS/min",
+    s6_name:"Custom Order", s6_desc:"Have a unique idea? Tell me — we'll find the best solution together.", s6_price:"by agreement",
+    order_btn:"Order ✨",
+    pricing_title:'Rates & <span class="gold">Prices</span>',
+    price_duration:"Video Duration", price_col:"Price",
+    p1:"15–30 seconds", p2:"30–60 seconds", p3:"1–2 minutes", p4:"2+ minutes",
+    price_note:"* Exact price depends on script length and complexity",
+    about_title:'About <span class="gold">Me</span>',
+    about_role:"AI Video Creator",
+    about_h3:"Hey, I'm Bobur! 👋",
+    about_p1:"For over 2 years I've been creating professional AI-powered videos. In that time I've completed many successful projects for businesses, educational platforms and social media.",
+    about_p2:"My videos replace expensive shoots with actors and studios — done fast, high quality and at affordable prices. I work in Uzbek, Russian and English.",
+    stat1:"years exp", stat2:"projects", stat3:"languages", stat4:"days delivery",
+    why_title:'Why <span class="gold">BoburGPT?</span>',
+    w1_t:"Fast", w1_d:"Ready in 1-2 days. No delays, no unnecessary back-and-forth.",
+    w2_t:"Quality", w2_d:"Professional results without studios or actors — just AI and experience.",
+    w3_t:"Affordable", w3_d:"Prices far below traditional video production. Quality doesn't suffer.",
+    w4_t:"3 Languages", w4_d:"Uzbek, Russian, English — reach any audience you need.",
+    settings_title:'⚙️ <span class="gold">Settings</span>',
+    settings_lang:"🌐 Language", settings_theme:"🎨 Theme",
+    theme_light:"Light", theme_dark:"Dark",
+    contact_title:'Contact <span class="gold">Me</span>',
+    contact_text:"Have an idea? I'm ready to discuss and create your dream video together 🚀",
+    tg_write:"Message Bobur on Telegram",
+    footer_copy:"© 2024 BoburGPT — AI Video Studio · @SmileUZB_TG",
+    modal_order_title:"Ready to order?",
+    modal_order_sub:"You'll be redirected to Bobur on Telegram — he'll explain everything!",
+    modal_yes:"Yes, order! 🚀", modal_no:"Not now",
+    wTitle:"Welcome!", wSub:"Choose your language and theme to begin",
+    wl:"Light", wd:"Dark", wStartBtn:"Let's go →",
+    services:{
+      ad_video:"Ad Video",
+      product_video:"Product Presentation",
+      social_video:"Social Media Video",
+      edu_video:"Educational Video",
+      premium_video:"Premium Video (2+ min)",
+      custom_video:"Custom Order"
+    },
+    tg_messages:{
+      ad_video:"Hello! I'd like to order an ad video via BoburGPT. Please share details.",
+      product_video:"Hello! I'd like to order a product presentation via BoburGPT. Please share details.",
+      social_video:"Hello! I'd like to order a social media video via BoburGPT. Please share details.",
+      edu_video:"Hello! I'd like to order an educational video via BoburGPT. Please share details.",
+      premium_video:"Hello! I'd like to order a Premium video (2+ min) via BoburGPT. Please share details.",
+      custom_video:"Hello! I'd like to discuss a custom order via BoburGPT. Please share details."
+    }
+  }
+};
+
+let currentLang = 'ru';
+let currentTheme = 'light';
+let currentService = null;
+
+// ─── PARTICLES ───
+function createParticles(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<22;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    const sz = Math.random()*8+4;
+    p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s;opacity:0;`;
+    c.appendChild(p);
+  }
+}
+createParticles();
+
+// ─── LANGUAGE ───
+function setLang(lang, welBtn, hdrId){
+  currentLang = lang;
+  document.documentElement.setAttribute('data-lang', lang);
+  const t = i18n[lang];
+
+  // update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  // welcome modal buttons
+  if(document.getElementById('wTitle')) document.getElementById('wTitle').textContent = t.wTitle;
+  if(document.getElementById('wSub')) document.getElementById('wSub').textContent = t.wSub;
+  if(document.getElementById('wl')) document.getElementById('wl').textContent = t.wl;
+  if(document.getElementById('wd')) document.getElementById('wd').textContent = t.wd;
+  if(document.getElementById('wStartBtn')) document.getElementById('wStartBtn').textContent = t.wStartBtn;
+
+  // header lang btn highlights
+  ['hLangUZ','hLangRU','hLangEN'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('active');
+  });
+  const map={uz:'hLangUZ',ru:'hLangRU',en:'hLangEN'};
+  if(document.getElementById(map[lang])) document.getElementById(map[lang]).classList.add('active');
+
+  // settings highlights
+  ['sLangUZ','sLangRU','sLangEN'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('active');
+  });
+  const smap={uz:'sLangUZ',ru:'sLangRU',en:'sLangEN'};
+  if(document.getElementById(smap[lang])) document.getElementById(smap[lang]).classList.add('active');
+
+  // welcome modal btn highlight
+  if(welBtn){
+    document.querySelectorAll('#welcomeModal .w-btn').forEach(b=>{
+      if(b.textContent.includes('🇺🇿')||b.textContent.includes('🇷🇺')||b.textContent.includes('🇬🇧')){
+        b.classList.remove('active');
+      }
+    });
+    welBtn.classList.add('active');
+  }
+}
+
+// ─── THEME ───
+function setTheme(theme, welBtn){
+  currentTheme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeToggle').textContent = theme==='dark'?'🌙':'☀️';
+
+  ['sLight','sDark'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active');});
+  document.getElementById(theme==='dark'?'sDark':'sLight')?.classList.add('active');
+
+  if(welBtn){
+    document.querySelectorAll('#welcomeModal .w-btn').forEach(b=>{
+      if(b.id==='wLight'||b.id==='wDark') b.classList.remove('active');
+    });
+    welBtn.classList.add('active');
+  } else {
+    document.getElementById('wLight')?.classList.toggle('active', theme==='light');
+    document.getElementById('wDark')?.classList.toggle('active', theme==='dark');
+  }
+}
+
+function toggleTheme(){
+  setTheme(currentTheme==='light'?'dark':'light');
+}
+
+// ─── WELCOME MODAL ───
+function closeWelcome(){
+  document.getElementById('welcomeModal').classList.remove('open');
+}
+
+// ─── ORDER MODAL ───
+function openOrder(serviceKey){
+  currentService = serviceKey;
+  const t = i18n[currentLang];
+  document.getElementById('modalTitle').textContent = t.modal_order_title;
+  document.getElementById('modalService').textContent = t.services[serviceKey];
+  document.getElementById('modalSub').textContent = t.modal_order_sub;
+  document.getElementById('modalYes').textContent = t.modal_yes;
+  document.getElementById('modalNo').textContent = t.modal_no;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('orderModal').classList.remove('open');
+}
+
+function goToTg(){
+  const t = i18n[currentLang];
+  const msg = t.tg_messages[currentService] || "Здравствуйте! Хочу заказать видео на BoburGPT.";
+  const encoded = encodeURIComponent(msg);
+  window.open(`https://t.me/SmileUZB_TG?text=${encoded}`, '_blank');
+  closeModal();
+}
+
+// Close modals on overlay click
+document.getElementById('orderModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ─── INIT ───
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('welcomeModal').classList.add('open');
+  }, 400);
+  setLang('ru');
+  setTheme('light');
+});
+</script>
+</body>
+</html>
